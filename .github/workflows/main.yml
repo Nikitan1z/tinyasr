@@ -18,7 +18,14 @@ jobs:
       - name: Patch Cargo.toml for cdylib and build
         shell: pwsh
         run: |
-          Add-Content -Path Cargo.toml -Value "`n[lib]`ncrate-type = [`"cdylib`"]"
+          $toml = Get-Content Cargo.toml -Raw
+          if ($toml -match 'crate-type\s*=\s*\[[^\]]*\]') {
+            $toml = $toml -replace 'crate-type\s*=\s*\[[^\]]*\]', 'crate-type = ["cdylib"]'
+          } else {
+            $toml = $toml -replace '\[lib\]', "[lib]`ncrate-type = [`"cdylib`"]"
+          }
+          Set-Content Cargo.toml -Value $toml
+          Get-Content Cargo.toml
           cargo build --release --features c-api
           Get-ChildItem target/release/
 
