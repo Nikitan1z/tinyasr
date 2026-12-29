@@ -1,0 +1,25 @@
+name: Build TinyASR Windows DLL
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release DLL with C API
+        run: cargo build --release --features c-api
+
+      - name: Upload tinyasr.dll and header
+        uses: actions/upload-artifact@v4
+        with:
+          name: tinyasr-windows-x64
+          path: |
+            target/release/tinyasr.dll
+            include/tinyasr.h
